@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="topbar.title">Számmaszk · Képszerkesztő</title>
+  <script src="/static/i18n.js"></script>
+  <link rel="icon" type="image/png" href="/static/favicon.png" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Indeterminate progress bar — visible whenever a network request is in flight -->
+  <div id="progressBar" class="progress-bar" aria-hidden="true"></div>
+
+  <!-- ============================ TOP BAR ============================ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="brand" data-i18n-aria-label="topbar.home">
+        <img
+          src="/static/logo.png"
+          alt="Larix Technologies"
+          class="brand-img"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+        />
+        <span class="brand-fallback" style="display:none;">
+          <span class="brand-dot"></span><span data-i18n="brand.fallback">Képszerkesztő</span>
+        </span>
+      </a>
+    </div>
+
+    <nav class="steps" data-i18n-aria-label="topbar.steps.label">
+      <div class="step" data-step="1" id="step1">
+        <span class="step-num"><span>1</span></span><span data-i18n="topbar.step.mask">Maszk</span>
+      </div>
+      <span class="step-sep">›</span>
+      <div class="step" data-step="2" id="step2">
+        <span class="step-num"><span>2</span></span><span data-i18n="topbar.step.cut">Vágás</span>
+      </div>
+      <span class="step-sep">›</span>
+      <div class="step" data-step="3" id="step3">
+        <span class="step-num"><span>3</span></span><span data-i18n="topbar.step.fill">Kitöltés</span>
+      </div>
+      <span class="step-sep">›</span>
+      <div class="step" data-step="4" id="step4">
+        <span class="step-num"><span>4</span></span><span data-i18n="topbar.step.export">Exportálás</span>
+      </div>
+    </nav>
+
+    <div class="topbar-right">
+      <select id="langPicker" class="lang-picker" data-i18n-title="topbar.lang" aria-label="Language">
+        <option value="hu">🇭🇺 Magyar</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="de">🇩🇪 Deutsch</option>
+      </select>
+      <button id="btnHelp" class="icon-btn help-btn" data-i18n-title="topbar.help" data-i18n-aria-label="topbar.help">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="8" cy="8" r="6.5" />
+          <path d="M6 6 c0 -1.5 4 -1.5 4 0.3 c0 0.7 -0.6 1.1 -1.1 1.5 c-0.5 0.4 -0.9 0.8 -0.9 1.5" />
+          <circle cx="8" cy="12" r="0.5" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+      <button id="btnExport" class="btn btn-success" disabled>
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
+          <path d="M5 7l3 3 3-3" /><path d="M8 10V2" />
+        </svg>
+        <span data-i18n="topbar.export_png">PNG exportálása</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================ MAIN LAYOUT ============================ -->
+  <main class="layout">
+
+    <!-- ----- LEFT SIDEBAR: workflow ----- -->
+    <aside class="sidebar sidebar-left" id="sidebarLeft">
+      <div class="sidebar-scroll">
+
+        <!-- STEP 1: Mask -->
+        <section class="panel" id="panel1">
+          <div class="panel-header">
+            <div class="panel-num"><span>1</span></div>
+            <div>
+              <div class="panel-title" data-i18n="panel.mask.title">Maszk</div>
+              <div class="panel-sub" data-i18n="panel.mask.sub">Add meg a számot és a vászon méretét</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label class="field-label" for="number" data-i18n="panel.mask.number">Szám</label>
+              <input id="number" type="text" value="2025" autocomplete="off" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="canvasW" data-i18n="panel.mask.width">Szélesség (px)</label>
+                <input id="canvasW" type="number" value="3840" min="64" max="8000" step="1" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="canvasH" data-i18n="panel.mask.height">Magasság (px)</label>
+                <input id="canvasH" type="number" value="2160" min="64" max="8000" step="1" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="padding" data-i18n="panel.mask.padding">Margó</label>
+              <input id="padding" type="number" value="120" min="0" max="2000" step="1" />
+            </div>
+            <div class="panel-actions">
+              <button id="btnRenderMask" class="btn btn-primary btn-block">
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12 L8 3 L14 12 Z" />
+                </svg>
+                <span data-i18n="panel.mask.render">Maszk készítése</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: Cut + Compute -->
+        <section class="panel" id="panel2">
+          <div class="panel-header">
+            <div class="panel-num"><span>2</span></div>
+            <div>
+              <div class="panel-title" data-i18n="panel.cut.title">Vágás régiókra</div>
+              <div class="panel-sub" data-i18n="panel.cut.sub">Rajzolj vonalakat, amelyek elvágják a számot</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label class="field-label" data-i18n="panel.cut.tool">Eszköz</label>
+              <div class="segmented" id="toolSwitch" role="tablist">
+                <button class="seg-btn active" data-tool="draw" data-i18n-title="panel.cut.tool.draw.title">
+                  <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M2 14 L14 2" /><path d="M10 2 L14 2 L14 6" />
+                  </svg>
+                  <span data-i18n="panel.cut.tool.draw">Vágás</span>
+                </button>
+                <button class="seg-btn" data-tool="select" data-i18n-title="panel.cut.tool.select.title">
+                  <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                    <path d="M2 2 L2 12 L5 9 L7 13 L9 12 L7 8 L11 8 Z" />
+                  </svg>
+                  <span data-i18n="panel.cut.tool.select">Kiválasztás</span>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="lineWidth" data-i18n="panel.cut.line_width">Vonalvastagság (px)</label>
+              <input id="lineWidth" type="number" value="14" min="1" max="500" step="1" />
+            </div>
+
+            <div class="muted-info lines-meta-row" id="linesMeta">
+              <svg class="icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="8" cy="8" r="6" /><path d="M8 5v4" /><circle cx="8" cy="11" r="0.5" fill="currentColor"/>
+              </svg>
+              <span id="linesCount">0 vonal</span>
+              <button id="btnToggleLines" class="icon-btn lines-vis-btn" data-i18n-title="panel.cut.toggle.hide" aria-pressed="false">
+                <svg class="icon eye-show" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1.5 8 C3 4.5 5.5 3 8 3 C10.5 3 13 4.5 14.5 8 C13 11.5 10.5 13 8 13 C5.5 13 3 11.5 1.5 8 Z"/>
+                  <circle cx="8" cy="8" r="2.2"/>
+                </svg>
+                <svg class="icon eye-hide" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 5 C3.5 7 5.5 9 8 9 C10.5 9 12.5 7 14 5"/>
+                  <path d="M3 9 L4.5 7.5"/>
+                  <path d="M13 9 L11.5 7.5"/>
+                  <path d="M8 9 V11"/>
+                  <path d="M2 12 L14 4"/>
+                </svg>
+              </button>
+            </div>
+            <div class="lines-list" id="linesList"></div>
+
+            <div class="panel-actions">
+              <button id="btnUndoLine" class="btn" data-i18n-title="panel.cut.undo.title" disabled>
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7 L7 3 M3 7 L7 11 M3 7 L11 7 a3 3 0 0 1 0 6 L8 13" />
+                </svg>
+                <span data-i18n="panel.cut.undo">Visszavonás</span>
+              </button>
+              <button id="btnClearLines" class="btn" disabled data-i18n="panel.cut.clear">Törlés</button>
+            </div>
+            <div class="panel-actions">
+              <button id="btnComputeRegions" class="btn btn-primary btn-block" disabled>
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                  <rect x="2" y="2" width="5" height="5" rx="1" />
+                  <rect x="9" y="2" width="5" height="5" rx="1" />
+                  <rect x="2" y="9" width="5" height="5" rx="1" />
+                  <rect x="9" y="9" width="5" height="5" rx="1" />
+                </svg>
+                <span data-i18n="panel.cut.compute">Régiók kiszámítása</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: Style (background + effects) -->
+        <section class="panel" id="panel3">
+          <div class="panel-header">
+            <div class="panel-num"><span>3</span></div>
+            <div>
+              <div class="panel-title" data-i18n="panel.style.title">Stílus</div>
+              <div class="panel-sub" data-i18n="panel.style.sub">Háttér és számhatások</div>
+            </div>
+          </div>
+          <div class="panel-body">
+
+            <!-- Background -->
+            <details class="fx-group" open>
+              <summary>
+                <span class="fx-title" data-i18n="style.bg.title">Háttér</span>
+                <span class="fx-arrow">›</span>
+              </summary>
+              <div class="fx-body">
+                <div class="field">
+                  <label class="field-label" data-i18n="style.bg.type">Háttér típus</label>
+                  <div class="bg-type-row">
+                    <div class="segmented" id="bgTypeSwitch" role="tablist">
+                      <button class="seg-btn active" data-bg-type="transparent" data-i18n-title="style.bg.transparent.title">
+                        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                          <rect x="2" y="2" width="12" height="12" rx="1.5"/>
+                          <path d="M2 5 L5 2 M2 8 L8 2 M2 11 L11 2 M2 14 L14 2 M5 14 L14 5 M8 14 L14 8 M11 14 L14 11" stroke-width="0.8"/>
+                        </svg>
+                        <span data-i18n="style.bg.transparent">Átlátszó</span>
+                      </button>
+                      <button class="seg-btn" data-bg-type="color" data-i18n-title="style.bg.color.title">
+                        <svg class="icon" viewBox="0 0 16 16" fill="currentColor">
+                          <rect x="2" y="2" width="12" height="12" rx="1.5"/>
+                        </svg>
+                        <span data-i18n="style.bg.color">Szín</span>
+                      </button>
+                    </div>
+                    <input id="bgColor" type="color" value="#101319" class="color-square" disabled />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="bgImageSelect"><span data-i18n="style.bg.image">Kép</span> <span class="muted-hint" data-i18n="style.bg.image.hint">(opcionális, a háttérre kerül)</span></label>
+                  <select id="bgImageSelect">
+                    <option value="" data-i18n="style.bg.image.none">— nincs —</option>
+                  </select>
+                  <label class="upload-btn small bg-upload-btn" data-i18n-title="style.bg.upload.title">
+                    <input id="bgImageUpload" type="file" accept="image/*" hidden />
+                    <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <path d="M8 3 v10 M3 8 h10" />
+                    </svg>
+                    <span data-i18n="style.bg.upload">Új háttérkép feltöltése</span>
+                  </label>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="bgMode" data-i18n="style.bg.mode">Illesztési mód</label>
+                  <select id="bgMode">
+                    <option value="cover" data-i18n="style.bg.mode.cover">Kitöltés</option>
+                    <option value="contain" data-i18n="style.bg.mode.contain">Befoglalás</option>
+                    <option value="stretch" data-i18n="style.bg.mode.stretch">Nyújtás</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+
+            <!-- Drop shadow -->
+            <details class="fx-group">
+              <summary>
+                <label class="check-inline" onclick="event.stopPropagation();">
+                  <input id="dsEnable" type="checkbox" />
+                </label>
+                <span class="fx-title" data-i18n="style.shadow.title">Vetett árnyék</span>
+                <span class="fx-arrow">›</span>
+              </summary>
+              <div class="fx-body">
+                <div class="row-two">
+                  <div class="field">
+                    <label class="field-label" for="dsX" data-i18n="style.offset_x">X eltolás</label>
+                    <input id="dsX" type="number" value="30" step="1" />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="dsY" data-i18n="style.offset_y">Y eltolás</label>
+                    <input id="dsY" type="number" value="30" step="1" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="dsBlur" data-i18n="style.shadow.blur">Elmosás (lágyítja az árnyékot)</label>
+                  <div class="slider-row">
+                    <input id="dsBlur" type="range" min="0" max="300" step="1" value="40" />
+                    <input id="dsBlurNum" type="number" min="0" max="500" step="1" value="40" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field" style="flex: 0 0 auto;">
+                    <label class="field-label" for="dsColor" data-i18n="style.color">Szín</label>
+                    <input id="dsColor" type="color" value="#000000" class="color-square" />
+                  </div>
+                  <div class="field" style="flex: 1;">
+                    <label class="field-label" for="dsOpacity" data-i18n="style.opacity">Átlátszatlanság</label>
+                    <div class="slider-row">
+                      <input id="dsOpacity" type="range" min="0" max="1" step="0.01" value="0.6" />
+                      <span id="dsOpacityNum" class="num-pill">60%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- Glow -->
+            <details class="fx-group">
+              <summary>
+                <label class="check-inline" onclick="event.stopPropagation();">
+                  <input id="glEnable" type="checkbox" />
+                </label>
+                <span class="fx-title" data-i18n="style.glow.title">Ragyogás</span>
+                <span class="fx-arrow">›</span>
+              </summary>
+              <div class="fx-body">
+                <div class="field">
+                  <label class="field-label" for="glBlur" data-i18n="style.glow.blur">Terjedés / elmosás</label>
+                  <div class="slider-row">
+                    <input id="glBlur" type="range" min="0" max="400" step="1" value="60" />
+                    <input id="glBlurNum" type="number" min="0" max="600" step="1" value="60" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field" style="flex: 0 0 auto;">
+                    <label class="field-label" for="glColor" data-i18n="style.color">Szín</label>
+                    <input id="glColor" type="color" value="#ffffff" class="color-square" />
+                  </div>
+                  <div class="field" style="flex: 1;">
+                    <label class="field-label" for="glOpacity" data-i18n="style.opacity">Átlátszatlanság</label>
+                    <div class="slider-row">
+                      <input id="glOpacity" type="range" min="0" max="1" step="0.01" value="0.55" />
+                      <span id="glOpacityNum" class="num-pill">55%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+          </div>
+        </section>
+
+        <!-- STEP 4: Texts -->
+        <section class="panel" id="panel4">
+          <div class="panel-header">
+            <div class="panel-num"><span>4</span></div>
+            <div>
+              <div class="panel-title" data-i18n="panel.texts.title">Szövegek</div>
+              <div class="panel-sub" data-i18n="panel.texts.sub">Opcionális — felirat, dátum, név…</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="panel-actions">
+              <button id="btnAddText" class="btn btn-primary btn-block" disabled>
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M8 3 v10 M3 8 h10"/>
+                </svg>
+                <span data-i18n="panel.texts.add">Új szöveg hozzáadása</span>
+              </button>
+            </div>
+            <div class="muted-info" id="textsMeta" hidden>
+              <svg class="icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M4 4 H12 M8 4 V12"/>
+              </svg>
+              <span id="textsCount">0 szöveg</span>
+            </div>
+            <div class="text-list" id="textList"></div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- ----- CENTER: canvas ----- -->
+    <section class="canvas-area tool-draw" id="canvasArea">
+      <div id="canvasEmpty" class="canvas-empty">
+        <div class="big">⌗</div>
+        <div class="lbl" data-i18n="canvas.empty.title">Még nincs maszk</div>
+        <div class="hint" data-i18n-html="canvas.empty.hint">Add meg a számot a bal oldalon, és kattints a <b>Maszk készítése</b> gombra.</div>
+      </div>
+
+      <div id="stage" class="stage hidden">
+        <canvas id="bgCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+        <canvas id="hoverCanvas"></canvas>
+        <canvas id="drawCanvas"></canvas>
+      </div>
+
+      <div class="status-pill hidden" id="status">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="8" cy="8" r="6" />
+        </svg>
+        <span id="statusText" data-i18n="canvas.status.ready">Kész.</span>
+      </div>
+
+      <div class="render-badge hidden" id="renderBadge" aria-live="polite">
+        <svg class="icon spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M8 2 a6 6 0 0 1 6 6" />
+        </svg>
+        <span data-i18n="canvas.rendering">Előnézet renderelése…</span>
+      </div>
+
+      <div class="floating-toolbar hidden" id="floatBar">
+        <button class="seg-btn floating-tool active" data-tool="draw" data-i18n-title="panel.cut.tool.draw.title">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M2 14 L14 2" /><path d="M10 2 L14 2 L14 6" />
+          </svg>
+          <span data-i18n="canvas.tool.draw">Vágás</span>
+        </button>
+        <button class="seg-btn floating-tool" data-tool="select" data-i18n-title="panel.cut.tool.select.title">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M2 2 L2 12 L5 9 L7 13 L9 12 L7 8 L11 8 Z" />
+          </svg>
+          <span data-i18n="canvas.tool.select">Kiválasztás</span>
+        </button>
+        <div class="tool-divider"></div>
+        <button id="floatUndo" class="seg-btn" data-i18n-title="panel.cut.undo.title">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7 L7 3 M3 7 L7 11 M3 7 L11 7 a3 3 0 0 1 0 6 L8 13" />
+          </svg>
+          <span data-i18n="canvas.tool.undo">Visszavonás</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ----- RIGHT SIDEBAR: regions + images ----- -->
+    <aside class="sidebar sidebar-right" id="sidebarRight">
+      <div class="tabs">
+        <button class="tab active" data-tab="regions">
+          <span data-i18n="tab.regions">Régiók</span> <span class="badge" id="regionBadge">0</span>
+        </button>
+        <button class="tab" data-tab="images">
+          <span data-i18n="tab.images">Képek</span> <span class="badge" id="imageBadge">0</span>
+        </button>
+      </div>
+
+      <div class="tab-pane active" id="paneRegions">
+        <div class="regions-top-bar" id="regionsTopBar" hidden>
+          <button id="btnSelectAllRegions" class="btn-tiny" data-i18n-title="regions.select_all.title">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="2" y="2" width="6" height="6" rx="1"/>
+              <rect x="8" y="2" width="6" height="6" rx="1"/>
+              <rect x="2" y="8" width="6" height="6" rx="1"/>
+              <rect x="8" y="8" width="6" height="6" rx="1"/>
+            </svg>
+            <span data-i18n="regions.select_all">Mind kijelölése</span>
+          </button>
+          <span class="regions-top-hint" data-i18n-title="regions.ctrl_hint.title" data-i18n="regions.ctrl_hint">Ctrl+klikk: több</span>
+        </div>
+
+        <div class="multi-action-bar hidden" id="multiActionBar" role="region" aria-live="polite">
+          <div class="multi-action-info">
+            <span class="multi-count"><b id="multiCount">0</b> <span id="multiCountLbl" data-i18n="regions.multi.count_lbl">régió kijelölve</span></span>
+          </div>
+          <div class="multi-action-buttons">
+            <button id="btnFillMulti" class="btn btn-primary btn-block">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="12" height="9" rx="1"/>
+                <circle cx="6" cy="8" r="1.3"/>
+                <path d="M2 11 L6 8 L9 10 L12 7 L14 9"/>
+              </svg>
+              <span data-i18n="regions.multi.fill">Kitöltés egy képpel</span>
+            </button>
+            <button id="btnClearMulti" class="icon-btn" data-i18n-title="regions.multi.clear">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M3 3 L13 13 M13 3 L3 13"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="region-list" id="regionList"></div>
+        <div class="empty-state" id="regionsEmpty">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+            <rect x="3" y="3" width="8" height="8" rx="1.5" />
+            <rect x="13" y="3" width="8" height="8" rx="1.5" />
+            <rect x="3" y="13" width="8" height="8" rx="1.5" />
+            <rect x="13" y="13" width="8" height="8" rx="1.5" />
+          </svg>
+          <div data-i18n-html="regions.empty">A régiók a vágás<br/>kiszámítása után jelennek meg.</div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="paneImages">
+        <div class="image-grid" id="imageList"></div>
+        <label class="dropzone" id="dropzone">
+          <input id="globalUpload" type="file" accept="image/*" multiple hidden />
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="M17 8l-5-5-5 5" /><path d="M12 3v12" />
+          </svg>
+          <div data-i18n-html="images.dropzone"><b>Húzd ide a képeket</b>, vagy kattints a feltöltéshez</div>
+          <div style="font-size: 10px; color: var(--fg-3);" data-i18n="images.dropzone.formats">PNG, JPG, WebP — maximum 64 MB</div>
+        </label>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ============================ MODAL ============================ -->
+  <div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <header class="modal-head">
+        <h2><span data-i18n="modal.fill.title">Régió kitöltése</span> <span class="region-tag" id="modalRegionId">#?</span></h2>
+        <button id="modalClose" class="icon-btn" data-i18n-aria-label="modal.close">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M3 3 L13 13 M13 3 L3 13" />
+          </svg>
+        </button>
+      </header>
+      <div class="modal-body">
+        <div class="modal-preview">
+          <canvas id="modalCanvas"></canvas>
+          <div class="modal-hint">
+            <span data-i18n="modal.fill.hint.drag">Húzás: kép mozgatása</span>
+            <span class="kbd">↕</span> <span data-i18n="modal.fill.hint.scroll">görgő: kép zoom</span>
+            <span class="kbd">⌃</span><span data-i18n="modal.fill.hint.ctrl">+görgő: régió zoom</span>
+          </div>
+          <div class="modal-loading hidden" id="modalLoading" aria-live="polite">
+            <svg class="icon spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M8 2 a6 6 0 0 1 6 6" />
+            </svg>
+            <span id="modalLoadingText">Kép betöltése…</span>
+          </div>
+        </div>
+        <div class="modal-controls">
+          <h3 data-i18n="modal.fill.image">Kép</h3>
+          <div class="row">
+            <select id="modalImageSelect" class="flex-grow"></select>
+          </div>
+          <label class="dropzone" style="padding: 14px 10px; margin-top: -4px;">
+            <input id="modalUpload" type="file" accept="image/*" hidden />
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span data-i18n="modal.fill.upload">Új kép feltöltése</span>
+          </label>
+
+          <h3><span data-i18n="modal.fill.region_view">Régió nézet</span> <span class="muted-hint" data-i18n="modal.fill.region_view.hint">(zoom — nem érinti a képet)</span></h3>
+          <div class="scale-row">
+            <input id="modalViewZoom" type="range" min="10" max="200" step="1" value="50" />
+            <input id="modalViewZoomNum" type="number" min="5" max="500" step="1" value="50" />
+            <span class="lw-unit">%</span>
+          </div>
+
+          <h3><span data-i18n="modal.fill.pos_size">Pozíció és méret</span> <span class="muted-hint" data-i18n="modal.fill.pos_size.hint">(a kép)</span></h3>
+          <div class="scale-row">
+            <input id="modalScale" type="range" min="0.05" max="8" step="0.005" value="1" />
+            <input id="modalScaleNum" type="number" min="0.05" max="16" step="0.01" value="1" />
+          </div>
+          <div class="row split">
+            <div class="field">
+              <label class="field-label" for="modalOffsetX" data-i18n="style.offset_x">X eltolás</label>
+              <input id="modalOffsetX" type="number" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="modalOffsetY" data-i18n="style.offset_y">Y eltolás</label>
+              <input id="modalOffsetY" type="number" step="1" value="0" />
+            </div>
+          </div>
+          <div class="row">
+            <button id="modalReset" class="btn btn-ghost btn-block" data-i18n-title="modal.fill.reset.title">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 8 a5 5 0 1 0 1.5 -3.5" /><path d="M2 2 v3 h3" />
+              </svg>
+              <span data-i18n="modal.fill.reset">Alapra (középre, 50%)</span>
+            </button>
+          </div>
+          <div class="row">
+            <button id="modalUnassign" class="btn btn-ghost btn-block" hidden style="color: var(--danger);">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M3 4 H13" /><path d="M6 4 V2 H10 V4" /><path d="M5 4 L6 14 H10 L11 4" />
+              </svg>
+              <span data-i18n="modal.fill.unassign">Kép eltávolítása a régióból</span>
+            </button>
+          </div>
+
+          <div class="row actions">
+            <button id="modalCancel" class="btn btn-ghost" data-i18n="modal.fill.cancel">Mégse</button>
+            <button id="modalApply" class="btn btn-primary" data-i18n="modal.fill.apply">Alkalmaz</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ HELP MODAL ============================ -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal help-modal">
+      <header class="modal-head">
+        <h2 id="helpTitle">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent); width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px;">
+            <circle cx="8" cy="8" r="6.5" />
+            <path d="M6 6 c0 -1.5 4 -1.5 4 0.3 c0 0.7 -0.6 1.1 -1.1 1.5 c-0.5 0.4 -0.9 0.8 -0.9 1.5" />
+            <circle cx="8" cy="12" r="0.5" fill="currentColor" stroke="none" />
+          </svg>
+          <span data-i18n="help.title">Használati útmutató</span>
+        </h2>
+        <button id="helpClose" class="icon-btn" data-i18n-aria-label="modal.close">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M3 3 L13 13 M13 3 L3 13" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="help-body">
+        <p class="help-greeting"><span data-i18n="help.greeting">Üdvözöllek!</span> <span class="wave">👋</span></p>
+        <p class="help-intro" data-i18n="help.intro">Itt egy gyors recept, hogyan készíts egy szám-alakú képkollázst:</p>
+
+        <ol class="help-steps">
+          <li class="help-step">
+            <span class="help-step-num">1</span>
+            <div class="help-step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 7 V17 M9 7 H15 M9 12 H14 M9 17 H15"/>
+              </svg>
+            </div>
+            <div class="help-step-content">
+              <div class="help-step-title" data-i18n="help.step.1.title">Maszk készítése</div>
+              <div class="help-step-desc" data-i18n-html="help.step.1.desc">Bal oldalt írd be a <b>számot</b>, állítsd a vászonméretet, majd nyomd meg a <b>Maszk készítése</b> gombot.</div>
+            </div>
+          </li>
+
+          <li class="help-step">
+            <span class="help-step-num">2</span>
+            <div class="help-step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4 L20 20"/>
+                <circle cx="6" cy="6" r="2.2"/>
+                <circle cx="6" cy="18" r="2.2"/>
+                <path d="M20 4 L13 11"/>
+                <path d="M11 13 L20 20"/>
+              </svg>
+            </div>
+            <div class="help-step-content">
+              <div class="help-step-title" data-i18n="help.step.2.title">Vágás</div>
+              <div class="help-step-desc" data-i18n-html="help.step.2.desc">A <b>Vágás</b> eszközzel <b>klikk + húzd</b> a vonalakat. Ezek vágják szét a számot régiókra. A vonal sorára kattintva utólag is mozgatható, törölhető vagy átméretezhető.</div>
+            </div>
+          </li>
+
+          <li class="help-step">
+            <span class="help-step-num">3</span>
+            <div class="help-step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+                <rect x="13" y="3" width="8" height="8" rx="1.5"/>
+                <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+                <rect x="13" y="13" width="8" height="8" rx="1.5"/>
+              </svg>
+            </div>
+            <div class="help-step-content">
+              <div class="help-step-title" data-i18n="help.step.3.title">Régiók kiszámítása</div>
+              <div class="help-step-desc" data-i18n-html="help.step.3.desc">Kattints a <b>Régiók kiszámítása</b> gombra — minden vágott rész egy színes régió lesz a jobb oldalon.</div>
+            </div>
+          </li>
+
+          <li class="help-step">
+            <span class="help-step-num">4</span>
+            <div class="help-step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <circle cx="9" cy="11" r="1.6"/>
+                <path d="M3 17 L9 12 L13 15 L17 11 L21 15"/>
+              </svg>
+            </div>
+            <div class="help-step-content">
+              <div class="help-step-title" data-i18n="help.step.4.title">Képek feltöltése</div>
+              <div class="help-step-desc" data-i18n-html="help.step.4.desc">A jobb oldali <b>Képek</b> fülre <b>húzd</b> a fájlokat, vagy kattints a feltöltés mezőre. Több képet is feltölthetsz egyszerre.</div>
+            </div>
+          </li>
+
+          <li class="help-step">
+            <span class="help-step-num">5</span>
+            <div class="help-step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="5.5"/>
+                <circle cx="12" cy="12" r="2"/>
+              </svg>
+            </div>
+            <div class="help-step-content">
+              <div class="help-step-title" data-i18n="help.step.5.title">Régiók kitöltése</div>
+              <div class="help-step-desc" data-i18n-html="help.step.5.desc">Válts <b>Kiválasztás</b> eszközre, kattints egy régióra. A felugró ablakban <b>válassz képet</b>, igazítsd csúszkával / húzással / görgővel, és nyomj <b>Alkalmaz</b>-t.</div>
+            </div>
+          </li>
+
+          <li class="help-step optional">
+            <span class="help-step-num">6</span>
+            <div class="help-step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3 L13.5 9 L19 10 L15 14 L16 20 L12 17 L8 20 L9 14 L5 10 L10.5 9 Z"/>
+              </svg>
+            </div>
+            <div class="help-step-content">
+              <div class="help-step-title"><span data-i18n="help.step.6.title">Stílus</span> <span class="help-optional-tag" data-i18n="help.optional">opcionális</span></div>
+              <div class="help-step-desc" data-i18n-html="help.step.6.desc">A bal oldali <b>Stílus</b> panelben adj a számnak <b>hátteret</b>, <b>vetett árnyékot</b> vagy <b>ragyogást</b>. Élőben látod a változást a vásznon.</div>
+            </div>
+          </li>
+
+          <li class="help-step optional">
+            <span class="help-step-num">7</span>
+            <div class="help-step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 6 H19 M12 6 V20 M9 20 H15"/>
+              </svg>
+            </div>
+            <div class="help-step-content">
+              <div class="help-step-title"><span data-i18n="help.step.7.title">Szövegek</span> <span class="help-optional-tag" data-i18n="help.optional">opcionális</span></div>
+              <div class="help-step-desc" data-i18n-html="help.step.7.desc">A <b>Szövegek</b> panelben <b>Új szöveg hozzáadása</b>. A lista egy sorára kattintva szerkesztheted: tartalom, méret, <b>tömör szín</b> vagy <b>kép maszkkal kitöltve</b>, plusz saját <b>árnyék</b> + <b>ragyogás</b>. A vásznon kiválasztva <b>húzással</b> mozgathatod, és bármikor törölhető.</div>
+            </div>
+          </li>
+
+          <li class="help-step finish">
+            <span class="help-step-num">8</span>
+            <div class="help-step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 17 v2 a2 2 0 0 0 2 2 h10 a2 2 0 0 0 2 -2 v-2"/>
+                <path d="M8 11 L12 15 L16 11"/>
+                <path d="M12 15 V3"/>
+              </svg>
+            </div>
+            <div class="help-step-content">
+              <div class="help-step-title" data-i18n="help.step.8.title">Exportálás</div>
+              <div class="help-step-desc" data-i18n-html="help.step.8.desc">Jobb felül a <b>PNG exportálása</b> gomb — a kész képet azonnal letölti a böngésződ.</div>
+            </div>
+          </li>
+        </ol>
+
+        <div class="help-tips">
+          <h4 data-i18n="help.tips.title">Gyors tippek</h4>
+          <ul>
+            <li data-i18n-html="help.tip.undo"><kbd>Ctrl</kbd>+<kbd>Z</kbd> — utolsó vonal visszavonása</li>
+            <li data-i18n-html="help.tip.tools"><kbd>V</kbd> / <kbd>L</kbd> — Kiválasztás / Vágás eszköz</li>
+            <li data-i18n-html="help.tip.delete"><kbd>Del</kbd> — kijelölt vonal vagy szöveg törlése</li>
+            <li data-i18n-html="help.tip.multi"><kbd>Ctrl</kbd>+klikk régiókon → <b>több kijelölése</b>, majd <b>Kitöltés egy képpel</b> → egy kép tölti ki mindet</li>
+            <li data-i18n-html="help.tip.select_all"><kbd>Ctrl</kbd>+<kbd>A</kbd> — minden régió kijelölése</li>
+            <li data-i18n-html="help.tip.region_zoom"><kbd>Ctrl</kbd>+görgő a régió-modálban — régió nézet zoom</li>
+            <li data-i18n-html="help.tip.text_drag">Szöveget a vásznon kijelölve <b>húzással</b> mozgathatsz</li>
+            <li data-i18n-html="help.tip.reuse">Ugyanaz a kép több régióban, azonos pozícióval → összefüggő kompozit</li>
+          </ul>
+        </div>
+
+        <div class="help-footer">
+          <button id="helpStart" class="btn btn-primary" data-i18n="help.start">
+            Kezdjük!
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ TOASTS ============================ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

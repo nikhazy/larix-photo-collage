@@ -1,0 +1,47 @@
+# PyInstaller build artifacts
+build/
+dist/
+*.spec.bak
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Smoke test / dev artifacts
+_server.out
+_server.err
+_smoke*.py
+_preview_*.png
+_export.png
+_mask.png
+_regions.png
+_region*.png
+_test.png
+_exe.out
+_exe.err
+
+# Local-only overrides (e.g. API keys, environment)
+.env
+.env.local
+
+# Larix logo source folder (the bundled copies in static/ are committed —
+# this just guards against accidentally adding the desktop folder)
+LOGO/
