@@ -257,10 +257,18 @@
     root.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
     root.querySelectorAll("[data-i18n-aria-label]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel)); });
     if (root === document) {
-      document.documentElement.lang = currentLang();
+      const lang = currentLang();
+      document.documentElement.lang = lang;
       document.title = t("topbar.title");
+      // Mark active button in the segmented language switcher
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        const on = b.dataset.lang === lang;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      // Legacy <select id="langPicker"> still gets synced if present
       const sel = document.getElementById("langPicker");
-      if (sel) sel.value = currentLang();
+      if (sel && sel.tagName === "SELECT") sel.value = lang;
     }
   }
 

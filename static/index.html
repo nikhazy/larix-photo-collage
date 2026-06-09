@@ -51,11 +51,33 @@
     </nav>
 
     <div class="topbar-right">
-      <select id="langPicker" class="lang-picker" data-i18n-title="topbar.lang" aria-label="Language">
-        <option value="hu">🇭🇺 Magyar</option>
-        <option value="en">🇬🇧 English</option>
-        <option value="de">🇩🇪 Deutsch</option>
-      </select>
+      <div class="lang-switch" id="langPicker" role="group" data-i18n-aria-label="topbar.lang">
+        <button class="lang-btn" data-lang="hu" type="button" title="Magyar" aria-label="Magyar">
+          <svg class="flag" viewBox="0 0 30 18" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="30" height="6" y="0"  fill="#cd2a3e"/>
+            <rect width="30" height="6" y="6"  fill="#ffffff"/>
+            <rect width="30" height="6" y="12" fill="#436f4d"/>
+          </svg>
+        </button>
+        <button class="lang-btn" data-lang="en" type="button" title="English" aria-label="English">
+          <svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="60" height="30" fill="#012169"/>
+            <path d="M0 0 L60 30 M60 0 L0 30" stroke="#ffffff" stroke-width="6"/>
+            <path d="M0 0 L60 30 M60 0 L0 30" stroke="#C8102E" stroke-width="2.4"/>
+            <rect x="25" width="10" height="30" fill="#ffffff"/>
+            <rect y="10" width="60" height="10" fill="#ffffff"/>
+            <rect x="27" width="6" height="30" fill="#C8102E"/>
+            <rect y="12" width="60" height="6" fill="#C8102E"/>
+          </svg>
+        </button>
+        <button class="lang-btn" data-lang="de" type="button" title="Deutsch" aria-label="Deutsch">
+          <svg class="flag" viewBox="0 0 30 18" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="30" height="6" y="0"  fill="#000000"/>
+            <rect width="30" height="6" y="6"  fill="#dd0000"/>
+            <rect width="30" height="6" y="12" fill="#ffce00"/>
+          </svg>
+        </button>
+      </div>
       <button id="btnHelp" class="icon-btn help-btn" data-i18n-title="topbar.help" data-i18n-aria-label="topbar.help">
         <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="8" cy="8" r="6.5" />

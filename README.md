@@ -6,12 +6,28 @@ photo into each region, sprinkle in styled text overlays, then export a clean
 4K PNG. Runs as a local Flask server (no cloud), packages to a single Windows
 `.exe`, and ships with **Hungarian / English / German** UI.
 
-> **What it makes**
->
-> Big numerals (e.g. *2026*, *7*, *50*) split into segments by hand-drawn cuts,
-> each segment filled with its own image, optionally with background, drop
-> shadow, glow, and freely placed text on top. Useful for birthday/anniversary
-> graphics, year-in-review collages, milestone posters, store-front graphics, etc.
+---
+
+## What it makes
+
+![Example output — the digits "2026" composed of travel photos with a caption underneath](docs/example-2026.png)
+
+Big numerals (e.g. *2026*, *7*, *50*) split into segments by hand-drawn cuts,
+each segment filled with its own image, optionally with background, drop
+shadow, glow, and freely placed text on top. Useful for birthday and
+anniversary graphics, year-in-review collages, milestone posters, store-front
+graphics, social-media wrap-ups — anywhere you'd otherwise reach for Photoshop
+just to cut a number into photo segments.
+
+## The editor
+
+![Editor screenshot — left panel with text controls, central canvas showing the "2026" composition in progress, right panel with the regions list and multi-select active](docs/editor.png)
+
+Three-column layout — workflow panels on the left, live composite canvas in
+the middle, regions + images on the right. Top bar tracks progress through
+the four steps (Mask → Cut → Fill → Export) and houses the language switcher
+(🇭🇺 🇬🇧 🇩🇪 — rendered as inline SVG so the flags display reliably on every
+OS) plus the in-app help.
 
 ---
 
@@ -115,6 +131,10 @@ number-image-mask/
 │   ├── logo.png           Top-bar logo
 │   ├── favicon.png
 │   └── apple-touch-icon.png
+├── docs/
+│   ├── editor.png         Screenshot used in this README
+│   └── example-2026.png   Example export used in this README
+├── LICENSE
 └── README.md
 ```
 

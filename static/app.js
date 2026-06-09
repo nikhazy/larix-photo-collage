@@ -2069,9 +2069,11 @@ function closeHelp() {
 }
 $("btnHelp")?.addEventListener("click", openHelp);
 
-// Language picker — persist + re-render dynamic UI in the new language
-$("langPicker")?.addEventListener("change", (e) => {
-  if (window.i18n) window.i18n.setLanguage(e.target.value);
+// Language picker — segmented flag buttons; persist + re-render dynamic UI
+$$(".lang-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (window.i18n) window.i18n.setLanguage(btn.dataset.lang);
+  });
 });
 window.addEventListener("i18n:changed", () => {
   // Re-render every list that includes runtime-translated labels / tooltips
